@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHEM BOND INTERACTIVE — Ikatan Kimia (Fase E)</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & FUTURE CHEMISTRY LABORATORY THEME (OFFLINE 100%)
+       ========================================================================= */
+    :root {
+      --bg-1: #060d1f;
+      --bg-2: #0c1836;
+      --bg-3: #1b1140;
+      --surface: rgba(15, 27, 58, 0.72);
+      --surface-strong: rgba(20, 36, 76, 0.92);
+      --surface-soft: rgba(255, 255, 255, 0.06);
+      --border: rgba(125, 211, 252, 0.24);
+      --text: #eef6ff;
+      --text-muted: #a6bdd9;
+      --primary: #38bdf8;
+      --secondary: #8b5cf6;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 16px 40px rgba(2, 8, 23, 0.45);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font-scale: 1;
+      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-1: #eef6ff;
+      --bg-2: #e0f2fe;
+      --bg-3: #ede9fe;
+      --surface: rgba(255, 255, 255, 0.82);
+      --surface-strong: rgba(255, 255, 255, 0.96);
+      --surface-soft: rgba(14, 116, 144, 0.07);
+      --border: rgba(2, 132, 199, 0.25);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --secondary: #7c3aed;
+      --accent: #0891b2;
+      --shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: calc(16px * var(--font-scale)); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.24), transparent 40%),
+        radial-gradient(circle at 55% 88%, rgba(6, 182, 212, 0.18), transparent 45%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      background-attachment: fixed;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* TOPBAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: var(--surface-strong);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .brand-badge {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff; font-weight: 900; font-size: 0.9rem;
+    }
+    .topbar-controls {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .pill-stat {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    /* BUTTONS */
+    button, .btn {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 15px;
+      min-height: 42px;
+      font-weight: 650;
+      color: var(--text);
+      background: var(--surface-soft);
+      transition: transform var(--transition), background var(--transition), border-color var(--transition);
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      text-decoration: none;
+    }
+    button:hover, .btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+    button:active { transform: translateY(0); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--accent); outline-offset: 2px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      border: none;
+    }
+    .btn-success { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: #a7f3d0; }
+    [data-theme="light"] .btn-success { color: #065f46; }
+    .btn-warning { background: rgba(245, 158, 11, 0.2); border-color: var(--warning); }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); }
+    .btn-sm { padding: 6px 10px; min-height: 34px; font-size: 0.85rem; }
+    .btn-pid { padding: 14px 20px; min-height: 52px; font-size: 1.02rem; }
+
+    /* LAYOUT */
+    .container {
+      width: min(1260px, 95vw);
+      margin: 22px auto 42px;
+    }
+    .view { display: none; animation: fadeIn 0.3s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .card { padding: 20px; }
+    .section-title {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .section-title h2 { margin: 0; font-size: 1.45rem; }
+    .muted { color: var(--text-muted); font-size: 0.92rem; }
+
+    /* PROGRESS BAR */
+    .progress-wrap {
+      width: 100%; height: 11px; border-radius: 999px;
+      background: var(--surface-soft); overflow: hidden; border: 1px solid var(--border);
+    }
+    .progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--primary), var(--secondary));
+      transition: width 0.4s ease;
+    }
+
+    /* HERO */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      padding: 28px;
+      align-items: center;
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+    .hero h1 {
+      margin: 8px 0 10px;
+      font-size: clamp(1.8rem, 3.6vw, 2.85rem);
+      line-height: 1.15;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .nav-tile {
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 15px;
+      min-height: 86px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .nav-tile strong { font-size: 0.98rem; }
+    .nav-tile span { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+
+    /* ATOM ANIMATION */
+    .orbit { transform-origin: 150px 150px; animation: spin 12s linear infinite; }
+    .orbit-rev { transform-origin: 150px 150px; animation: spin 18s linear reverse infinite; }
+    .paused .orbit, .paused .orbit-rev { animation-play-state: paused; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* CONCEPT MAP */
+    .cmap-tree {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .cmap-root {
+      padding: 14px 26px; border-radius: 999px; font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff;
+    }
+    .cmap-branches {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; width: 100%;
+    }
+    .cmap-node {
+      padding: 14px; border-radius: var(--radius-sm);
+      background: var(--surface-soft); border: 1px solid var(--border);
+      cursor: pointer; transition: var(--transition);
+    }
+    .cmap-node:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .cmap-sub { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    /* PERIODIC TABLE MINI */
+    .ptable {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px;
+    }
+    .elem-btn {
+      flex-direction: column; padding: 7px 4px; min-height: 64px; gap: 1px;
+      font-size: 0.75rem;
+    }
+    .elem-btn.selected { outline: 3px solid var(--warning); background: rgba(245, 158, 11, 0.22); }
+
+    /* TABS & FORM */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; border: none; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      font: inherit;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; }
+    .field { margin-bottom: 12px; }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-soft); }
+
+    /* BADGES */
+    .badge-item {
+      padding: 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-soft);
+      opacity: 0.5; transition: var(--transition);
+    }
+    .badge-item.unlocked { opacity: 1; border-color: var(--success); background: rgba(16, 185, 129, 0.14); }
+
+    /* TOAST / MODAL */
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 999;
+      max-width: 360px; padding: 13px 16px; border-radius: var(--radius-sm);
+      background: var(--surface-strong); border: 1px solid var(--primary);
+      box-shadow: var(--shadow); display: none; font-weight: 600;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+    /* EMOTION BUTTONS */
+    .emo-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .emo-btn { font-size: 1.05rem; padding: 10px 14px; }
+    .emo-btn.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; }
+
+    /* FOOTER */
+    footer {
+      margin-top: 40px;
+      padding: 22px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-strong);
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    /* PRINT / CERTIFICATE */
+    @media print {
+      .topbar, .no-print, footer, .toast { display: none !important; }
+      body { background: #fff; color: #000; }
+      .glass { box-shadow: none; border: 1px solid #ccc; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar no-print">
+    <div class="brand" onclick="navigate('home')" role="button" tabindex="0">
+      <div class="brand-badge">CB</div>
+      <div>
+        <div>CHEM BOND INTERACTIVE</div>
+        <div class="muted" style="font-size:0.72rem;">Kimia Fase E • Offline 100%</div>
+      </div>
+    </div>
+    <div class="topbar-controls">
+      <span class="pill-stat" id="topXp">XP: 0 • Lv.1</span>
+      <span class="pill-stat" id="topProg">Progres: 0%</span>
+      <button class="btn-sm" onclick="navigate('home')" title="Kembali ke Beranda">Beranda</button>
+      <button class="btn-sm" onclick="adjustFont(-0.08)" title="Perkecil Huruf">A-</button>
+      <button class="btn-sm" onclick="adjustFont(0.08)" title="Perbesar Huruf">A+</button>
+      <button class="btn-sm" onclick="toggleTheme()" id="themeBtn" title="Mode Terang/Gelap">Tema</button>
+      <button class="btn-sm" onclick="toggleAnim()" id="animBtn" title="Jeda/Lanjutkan Animasi">Jeda Animasi</button>
+      <button class="btn-sm" onclick="toggleFullscreen()" title="Mode Layar Penuh PID">PID Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="container" id="appContainer">
+    <!-- 1. BERANDA -->
+    <section id="view-home" class="view active">
+      <div class="glass hero">
+        <div>
+          <span class="tag">KURIKULUM MERDEKA • FASE E • KELAS X</span>
+          <h1>CHEM BOND INTERACTIVE</h1>
+          <p class="muted" style="font-size:1.02rem;">
+            Media pembelajaran interaktif <strong>Ikatan Kimia</strong> berbasis <em>Future Chemistry Laboratory</em>:
+            simulasi atom &amp; elektron, laboratorium virtual, 6 game edukasi, LKPD PBL, asesmen diagnostik &amp; sumatif,
+            sertifikat, serta Dashboard Guru (offline 100%).
+          </p>
+          <div class="grid-2" style="margin:14px 0;">
+            <div class="card" style="padding:12px;">
+              <div class="muted" style="font-size:0.78rem;">Satuan Pendidikan</div>
+              <strong id="homeSchool">SMA Negeri 29 Maluku Tengah</strong>
+            </div>
+            <div class="card" style="padding:12px;">
+              <div class="muted" style="font-size:0.78rem;">Pengembang / Guru</div>
+              <strong id="homeTeacher">Muh. Kasim Wattimena, S.Pd</strong>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.86rem;margin-bottom:5px;">
+              <span>Indikator Progres Pembelajaran</span>
+              <span id="homeProgLabel">0%</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="homeProgBar"></div></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn-primary btn-pid" onclick="navigate('materials')">MULAI BELAJAR</button>
+            <button class="btn-pid" onclick="navigate('guide')">PETUNJUK PENGGUNAAN</button>
+            <button class="btn-pid" onclick="navigate('lab')">SIMULASI / LAB VIRTUAL</button>
+          </div>
+        </div>
+
+        <!-- SVG ATOM ANIMATION -->
+        <div class="card" style="text-align:center;">
+          <svg id="heroAtomSvg" viewBox="0 0 300 300" width="100%" style="max-width:300px;" aria-label="Animasi Struktur Atom">
+            <defs>
+              <radialGradient id="nucGrad" cx="35%" cy="35%">
+                <stop offset="0%" stop-color="#67e8f9" />
+                <stop offset="55%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </radialGradient>
+            </defs>
+            <circle cx="150" cy="150" r="118" fill="none" stroke="rgba(56,189,248,0.28)" stroke-dasharray="6 6" />
+            <circle cx="150" cy="150" r="82" fill="none" stroke="rgba(139,92,246,0.35)" />
+            <circle cx="150" cy="150" r="46" fill="none" stroke="rgba(6,182,212,0.45)" />
+            <g class="orbit">
+              <circle cx="268" cy="150" r="8" fill="#22d3ee" />
+              <circle cx="32" cy="150" r="8" fill="#a78bfa" />
+            </g>
+            <g class="orbit-rev">
+              <circle cx="150" cy="68" r="7" fill="#38bdf8" />
+              <circle cx="150" cy="232" r="7" fill="#38bdf8" />
+            </g>
+            <circle cx="150" cy="150" r="28" fill="url(#nucGrad)" />
+            <text x="150" y="155" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">C / O</text>
+          </svg>
+          <div class="muted" style="font-size:0.84rem;">Struktur Atom &amp; Lintasan Elektron Valensi</div>
+        </div>
+      </div>
+
+      <!-- 15 NAVIGATION TILES -->
+      <div class="nav-grid">
+        <button class="nav-tile" onclick="navigate('materials')"><strong>MATERI</strong><span>7 submateri + kuis formatif</span></button>
+        <button class="nav-tile" onclick="navigate('cptp')"><strong>CP &amp; TP</strong><span>Capaian &amp; 12 Tujuan Pembelajaran</span></button>
+        <button class="nav-tile" onclick="navigate('conceptmap')"><strong>PETA KONSEP</strong><span>Diagram interaktif terhubung</span></button>
+        <button class="nav-tile" onclick="navigate('differentiation')"><strong>DIFERENSIASI</strong><span>Dasar, Menengah, Lanjutan</span></button>
+        <button class="nav-tile" onclick="navigate('lab')"><strong>LAB VIRTUAL</strong><span>Tabel periodik &amp; ikatan</span></button>
+        <button class="nav-tile" onclick="navigate('games')"><strong>GAME EDUKASI</strong><span>6 mini game berlevel &amp; skor</span></button>
+        <button class="nav-tile" onclick="navigate('lkpd')"><strong>LKPD</strong><span>PBL 5 tahap, simpan &amp; cetak</span></button>
+        <button class="nav-tile" onclick="navigate('diagnostic')"><strong>DIAGNOSTIK</strong><span>10 soal awal + rekomendasi</span></button>
+        <button class="nav-tile" onclick="navigate('exam')"><strong>EVALUASI</strong><span>35 soal sumatif + timer</span></button>
+        <button class="nav-tile" onclick="navigate('results')"><strong>HASIL BELAJAR</strong><span>XP, badge &amp; sertifikat</span></button>
+        <button class="nav-tile" onclick="navigate('reflection')"><strong>REFLEKSI</strong><span>Jurnal emosi &amp; pemahaman</span></button>
+        <button class="nav-tile" onclick="navigate('teacher')"><strong>DASHBOARD GURU</strong><span>KKTP, bank soal, CSV, backup</span></button>
+      </div>
+    </section>
+
+    <!-- 2. PETUNJUK PENGGUNAAN -->
+    <section id="view-guide" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>Petunjuk Penggunaan</h2><button onclick="navigate('home')">Kembali</button></div>
+        <div class="grid-2">
+          <div>
+            <h3>Alur Belajar Disarankan</h3>
+            <ol>
+              <li>Mulai dengan <strong>Asesmen Diagnostik</strong> (10 soal) untuk melihat rekomendasi jalur belajar.</li>
+              <li>Pelajari 7 <strong>Materi Interaktif</strong> dan selesaikan kuis formatif (5 soal/submateri).</li>
+              <li>Eksplorasi <strong>Laboratorium Virtual</strong> dan mainkan 6 <strong>Game Edukasi</strong>.</li>
+              <li>Kerjakan <strong>LKPD PBL</strong>, lalu ikuti <strong>Evaluasi Sumatif</strong> (35 soal).</li>
+              <li>Isi <strong>Refleksi</strong> dan unduh/cetak <strong>Sertifikat</strong> di Hasil Belajar.</li>
+            </ol>
+          </div>
+          <div>
+            <h3>Aksesibilitas &amp; PID</h3>
+            <ul>
+              <li><strong>A+ / A-</strong>: Memperbesar atau memperkecil ukuran huruf.</li>
+              <li><strong>Tema</strong>: Beralih antara Mode Gelap dan Mode Terang.</li>
+              <li><strong>Jeda Animasi</strong>: Menghentikan/menjalankan animasi SVG &amp; Canvas.</li>
+              <li><strong>PID Fullscreen</strong>: Mode layar penuh untuk Papan Interaktif Digital.</li>
+              <li>Semua data tersimpan otomatis di <code>localStorage</code> browser.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CP & TP -->
+    <section id="view-cptp" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>Capaian &amp; Tujuan Pembelajaran (Fase E)</h2><button onclick="navigate('home')">Kembali</button></div>
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Capaian Pembelajaran (CP)</h3>
+          <p>Peserta didik memahami struktur atom dan kaitannya dengan tabel periodik unsur, serta menganalisis proses pembentukan ikatan kimia (ion, kovalen, koordinasi, logam), polaritas, struktur Lewis, sifat zat, dan penerapannya dalam kehidupan sehari-hari.</p>
+        </div>
+        <h3>12 Tujuan Pembelajaran (TP)</h3>
+        <ol id="tpList"></ol>
+      </div>
+    </section>
+
+    <!-- 4. PETA KONSEP INTERAKTIF -->
+    <section id="view-conceptmap" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>Peta Konsep Interaktif</h2><button onclick="navigate('home')">Kembali</button></div>
+        <p class="muted">Klik cabang atau topik untuk langsung membuka materi terkait.</p>
+        <div class="cmap-tree">
+          <div class="cmap-root">IKATAN KIMIA</div>
+          <div class="cmap-branches" id="conceptMapBranches"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PEMBELAJARAN BERDIFERENSIASI -->
+    <section id="view-differentiation" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>Jalur Pembelajaran Berdiferensiasi</h2><button onclick="navigate('home')">Kembali</button></div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="tag">JALUR DASAR</span>
+            <h3>Panduan Bertahap</h3>
+            <p class="muted">Fokus pada nomor atom, kulit elektron, duplet/oktet, dan contoh ikatan sederhana.</p>
+            <button class="btn-primary" onclick="selectPath('Dasar')">Pilih Jalur Dasar</button>
+          </div>
+          <div class="card">
+            <span class="tag">JALUR MENENGAH</span>
+            <h3>Penerapan Konsep</h3>
+            <p class="muted">Latihan struktur Lewis, ikatan rangkap, kovalen koordinasi, dan polaritas molekul.</p>
+            <button class="btn-primary" onclick="selectPath('Menengah')">Pilih Jalur Menengah</button>
+          </div>
+          <div class="card">
+            <span class="tag">JALUR LANJUTAN</span>
+            <h3>Tantangan HOTS</h3>
+            <p class="muted">Analisis pengecualian oktet, momen dipol 3D, sifat fisik, dan studi kasus industri.</p>
+            <button class="btn-primary" onclick="selectPath('Lanjutan')">Pilih Jalur Lanjutan</button>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="card">
+            <h3>Program Remedial (&lt; KKTP)</h3>
+            <p class="muted">Ulangi simulasi kulit elektron di Lab Virtual, selesaikan kuis formatif Materi 1–3, dan kerjakan LKPD tahap 1–3.</p>
+          </div>
+          <div class="card">
+            <h3>Program Pengayaan (&ge; KKTP)</h3>
+            <p class="muted">Analisis ion kompleks NH<sub>4</sub><sup>+</sup> &amp; H<sub>3</sub>O<sup>+</sup>, pengecualian oktet (BF<sub>3</sub>, PCl<sub>5</sub>, SF<sub>6</sub>), dan studi kasus pengolahan hasil perikanan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. MATERI PEMBELAJARAN INTERAKTIF (7 SUBMATERI + KUIS FORMATIF) -->
+    <section id="view-materials" class="view">
+      <div class="glass card">
+        <div class="section-title">
+          <h2>Materi Pembelajaran Interaktif</h2>
+          <span class="pill-stat" id="activePathBadge">Jalur: Menengah</span>
+        </div>
+        <div class="tabs" id="materialTabs"></div>
+        <div id="materialContent"></div>
+      </div>
+    </section>
+
+    <!-- 7. LABORATORIUM VIRTUAL -->
+    <section id="view-lab" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>Laboratorium Virtual Ikatan Kimia</h2><button onclick="navigate('home')">Kembali</button></div>
+        <p class="muted">Pilih minimal 2 atom dari tabel periodik, susun struktur Lewis, lalu simulasikan pembentukan ikatan.</p>
+        <div class="ptable" id="periodicTable" style="margin-bottom:16px;"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Atom Terpilih &amp; Struktur Lewis</h3>
+            <div id="selectedAtomsInfo" class="muted" style="margin-bottom:10px;">Belum ada atom dipilih.</div>
+            <div class="field">
+              <label for="lewisInput">Susun Struktur Lewis (contoh: Na• + •Cl → [Na]+[:Cl:]- atau H:H atau :O::O:)</label>
+              <input id="lewisInput" type="text" placeholder="Ketik susunan Lewis..." />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn-primary" onclick="runLabBond('transfer')">Transfer Elektron (Ion)</button>
+              <button class="btn-primary" onclick="runLabBond('sharing')">Sharing Elektron (Kovalen)</button>
+              <button class="btn-success" onclick="checkLabAnswer()">CEK JAWABAN</button>
+              <button class="btn-warning" onclick="runLabBond('replay')">ULANGI SIMULASI</button>
+              <button class="btn-danger" onclick="resetLab()">RESET</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Canvas Animasi &amp; Penjelasan Otomatis</h3>
+            <canvas id="labCanvas" width="520" height="220" style="width:100%;border-radius:12px;border:1px solid var(--border);background:rgba(2,8,23,0.45);"></canvas>
+            <div id="labExplanation" class="card" style="margin-top:10px;padding:12px;">Pilih atom untuk melihat analisis otomatis.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. GAME EDUKASI (6 GAME) -->
+    <section id="view-games" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>Game Edukasi Ikatan Kimia</h2><button onclick="navigate('home')">Kembali</button></div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="field"><label for="playerName">Nama Pemain</label><input id="playerName" value="Siswa Hebat" /></div>
+          <div class="field">
+            <label for="gameSelect">Pilih Game</label>
+            <select id="gameSelect" onchange="initGame()">
+              <option value="0">1. Atom Challenge (Elektron Valensi)</option>
+              <option value="1">2. Electron Transfer (Ikatan Ion)</option>
+              <option value="2">3. Covalent Builder (Ikatan Kovalen)</option>
+              <option value="3">4. Lewis Structure Puzzle</option>
+              <option value="4">5. Chemical Bond Detective</option>
+              <option value="5">6. Chemical Adventure (Petualangan Level)</option>
+            </select>
+          </div>
+        </div>
+        <div class="card" id="gameHud" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-bottom:14px;">
+          <span id="gLevel">Level: 1</span>
+          <span id="gScore">Skor: 0</span>
+          <span id="gLives">Nyawa: ♥♥♥</span>
+          <span id="gStars">Bintang: ☆</span>
+        </div>
+        <div class="card" id="gameStage"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-warning" onclick="initGame()">Mainkan Lagi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. LKPD INTERAKTIF (PBL 5 TAHAP) -->
+    <section id="view-lkpd" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>LKPD Interaktif (Problem Based Learning)</h2><button onclick="navigate('home')">Kembali</button></div>
+        <div class="grid-3">
+          <div class="field"><label>Nama Siswa</label><input id="lkpdName" /></div>
+          <div class="field"><label>Kelas</label><input id="lkpdClass" value="X Fase E" /></div>
+          <div class="field"><label>Nomor Absen</label><input id="lkpdAbsen" /></div>
+          <div class="field"><label>Tanggal</label><input type="date" id="lkpdDate" /></div>
+          <div class="field"><label>Kelompok</label><input id="lkpdGroup" /></div>
+        </div>
+        <div class="field"><label>1. Orientasi Masalah (Studi kasus: garam dapur larut &amp; menghantar lelehan, minyak tidak, kabel tembaga menghantar listrik)</label><textarea id="lkpd1"></textarea></div>
+        <div class="field"><label>2. Mengorganisasikan Siswa (Pembagian tugas &amp; hipotesis jenis ikatan)</label><textarea id="lkpd2"></textarea></div>
+        <div class="field"><label>3. Membimbing Penyelidikan (Konfigurasi elektron, transfer/sharing elektron, polaritas)</label><textarea id="lkpd3"></textarea></div>
+        <div class="field"><label>4. Mengembangkan &amp; Menyajikan Hasil (Struktur Lewis &amp; tabel perbandingan)</label><textarea id="lkpd4"></textarea></div>
+        <div class="field"><label>5. Menganalisis &amp; Mengevaluasi (Kesimpulan &amp; kaitan dengan pengolahan hasil perikanan/kehidupan)</label><textarea id="lkpd5"></textarea></div>
+        <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn-primary" onclick="saveLkpd()">Simpan Jawaban</button>
+          <button class="btn-success" onclick="window.print()">Cetak LKPD</button>
+          <button onclick="downloadLkpd('json')">Unduh JSON</button>
+          <button onclick="downloadLkpd('txt')">Unduh TXT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. ASESMEN DIAGNOSTIK -->
+    <section id="view-diagnostic" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>Asesmen Diagnostik (10 Soal)</h2><button onclick="navigate('home')">Kembali</button></div>
+        <div id="diagQuestions"></div>
+        <button class="btn-primary" onclick="submitDiagnostic()" style="margin-top:12px;">Kirim &amp; Lihat Rekomendasi</button>
+        <div id="diagResult" class="card" style="margin-top:14px;display:none;"></div>
+      </div>
+    </section>
+
+    <!-- 11. ASESMEN SUMATIF (35 SOAL) -->
+    <section id="view-exam" class="view">
+      <div class="glass card">
+        <div class="section-title">
+          <h2>Asesmen Sumatif (30 PG + 5 Essay)</h2>
+          <span class="pill-stat" id="examTimer">Waktu: 45:00</span>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label>Nama Peserta</label><input id="examStudentName" placeholder="Nama lengkap siswa" /></div>
+          <div class="field"><label>Kelas</label><input id="examStudentClass" value="X Fase E" /></div>
+          <div class="field"><label>No. Absen</label><input id="examStudentAbsen" /></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <button class="btn-primary" onclick="startExam()">Mulai / Acak Ulang PG</button>
+          <button class="btn-success" onclick="submitExam()">Kumpulkan Evaluasi</button>
+        </div>
+        <div id="examNav" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;"></div>
+        <div id="examQuestions"></div>
+        <div id="examResult" class="card" style="margin-top:16px;display:none;"></div>
+      </div>
+    </section>
+
+    <!-- 12. HASIL BELAJAR & SERTIFIKAT -->
+    <section id="view-results" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>Hasil Belajar &amp; Sertifikat</h2><button onclick="navigate('home')">Kembali</button></div>
+        <div class="grid-4" id="statsSummary" style="margin-bottom:16px;"></div>
+        <h3>Badge Pembelajaran</h3>
+        <div class="grid-3" id="badgesGrid" style="margin-bottom:18px;"></div>
+        <h3>Rekap Nilai Evaluasi</h3>
+        <div class="table-wrap" style="margin-bottom:18px;">
+          <table><thead><tr><th>Nama</th><th>Kelas</th><th>PG</th><th>Essay</th><th>Nilai</th><th>Status</th></tr></thead><tbody id="resultsTableBody"></tbody></table>
+        </div>
+        <div class="card" id="certificateBox" style="border:2px solid var(--primary);text-align:center;">
+          <div class="tag">SERTIFIKAT PENYELESAIAN PEMBELAJARAN</div>
+          <h3 style="margin:8px 0;">CHEM BOND INTERACTIVE</h3>
+          <p class="muted">Diberikan kepada:</p>
+          <h2 id="certName" style="margin:4px 0;">Siswa Hebat</h2>
+          <p>Telah menyelesaikan pembelajaran interaktif <strong>Ikatan Kimia (Fase E)</strong> dengan XP <strong id="certXp">0</strong> &amp; Level <strong id="certLv">1</strong>.</p>
+          <div class="muted" id="certSign">Muh. Kasim Wattimena, S.Pd • SMA Negeri 29 Maluku Tengah</div>
+          <button class="btn-primary no-print" onclick="window.print()" style="margin-top:12px;">Cetak Sertifikat</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. REFLEKSI PEMBELAJARAN -->
+    <section id="view-reflection" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>Refleksi Pembelajaran</h2><button onclick="navigate('home')">Kembali</button></div>
+        <div class="field">
+          <label>Bagaimana perasaan Anda setelah belajar hari ini?</label>
+          <div class="emo-group" id="emotionGroup">
+            <button type="button" class="emo-btn" data-emo="Sangat Paham & Antusias">😄 Antusias</button>
+            <button type="button" class="emo-btn" data-emo="Paham">🙂 Paham</button>
+            <button type="button" class="emo-btn" data-emo="Cukup">😐 Cukup</button>
+            <button type="button" class="emo-btn" data-emo="Butuh Bantuan">😕 Butuh Bantuan</button>
+          </div>
+        </div>
+        <div class="field"><label>1. Apa yang saya pelajari hari ini?</label><textarea id="ref1"></textarea></div>
+        <div class="field"><label>2. Konsep apa yang sudah saya pahami?</label><textarea id="ref2"></textarea></div>
+        <div class="field"><label>3. Konsep apa yang masih sulit?</label><textarea id="ref3"></textarea></div>
+        <div class="field"><label>4. Apa manfaat materi ini dalam kehidupan sehari-hari?</label><textarea id="ref4"></textarea></div>
+        <button class="btn-primary" onclick="saveReflection()">Simpan Refleksi</button>
+        <div id="reflectionHistory" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- 14. DASHBOARD GURU -->
+    <section id="view-teacher" class="view">
+      <div class="glass card">
+        <div class="section-title"><h2>Dashboard Guru</h2><button onclick="navigate('home')">Kembali</button></div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTeacherTab('settings', this)">Pengaturan</button>
+          <button class="tab" onclick="switchTeacherTab('bank', this)">Bank Soal &amp; Essay</button>
+          <button class="tab" onclick="switchTeacherTab('reports', this)">Rekap &amp; Grafik</button>
+          <button class="tab" onclick="switchTeacherTab('backup', this)">Backup / Restore</button>
+        </div>
+
+        <div id="t-settings" class="t-panel">
+          <div class="grid-3">
+            <div class="field"><label>Nama Sekolah</label><input id="cfgSchool" /></div>
+            <div class="field"><label>Nama Guru</label><input id="cfgTeacher" /></div>
+            <div class="field"><label>Kelas / Semester</label><input id="cfgClass" /></div>
+            <div class="field"><label>KKTP (0-100)</label><input type="number" id="cfgKktp" min="0" max="100" /></div>
+            <div class="field"><label>Durasi Evaluasi (menit)</label><input type="number" id="cfgDuration" min="5" max="180" /></div>
+          </div>
+          <button class="btn-primary" onclick="saveTeacherSettings()">Simpan Pengaturan</button>
+        </div>
+
+        <div id="t-bank" class="t-panel" style="display:none;">
+          <h3>Tambah / Edit Soal PG</h3>
+          <div class="grid-2">
+            <div class="field"><label>Pertanyaan</label><input id="newQText" /></div>
+            <div class="field"><label>Level (L1/L2/L3)</label><select id="newQLevel"><option>L1</option><option>L2</option><option>L3</option></select></div>
+            <div class="field"><label>Opsi A</label><input id="newQA" /></div>
+            <div class="field"><label>Opsi B</label><input id="newQB" /></div>
+            <div class="field"><label>Opsi C</label><input id="newQC" /></div>
+            <div class="field"><label>Opsi D</label><input id="newQD" /></div>
+            <div class="field"><label>Opsi E</label><input id="newQE" /></div>
+            <div class="field"><label>Kunci (0=A,1=B,2=C,3=D,4=E)</label><select id="newQAns"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option><option value="4">E</option></select></div>
+          </div>
+          <button class="btn-primary" onclick="addBankQuestion()">Tambah Soal PG</button>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table><thead><tr><th>No</th><th>Level</th><th>Soal</th><th>Aksi</th></tr></thead><tbody id="bankTableBody"></tbody></table>
+          </div>
+        </div>
+
+        <div id="t-reports" class="t-panel" style="display:none;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <button class="btn-success" onclick="exportCsv()">Ekspor CSV</button>
+            <button onclick="window.print()">Cetak Laporan</button>
+          </div>
+          <canvas id="reportCanvas" width="800" height="240" style="width:100%;border-radius:12px;border:1px solid var(--border);background:var(--surface-soft);"></canvas>
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="card"><h4>Perlu Remedial (&lt; KKTP)</h4><ul id="remedialList"></ul></div>
+            <div class="card"><h4>Pengayaan (&ge; KKTP)</h4><ul id="enrichmentList"></ul></div>
+          </div>
+          <h4 style="margin-top:14px;">Penilaian Essay Siswa (Rubrik 0–20/soal)</h4>
+          <div id="essayGradingList"></div>
+        </div>
+
+        <div id="t-backup" class="t-panel" style="display:none;">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn-primary" onclick="backupData()">Unduh Backup JSON</button>
+            <label class="btn" style="margin:0;">Restore JSON <input type="file" accept=".json" onchange="restoreData(event)" style="display:none;" /></label>
+            <button class="btn-danger" onclick="resetAllData()">Reset Semua Data Lokal</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>CHEM BOND INTERACTIVE</strong> • Mata Pelajaran Kimia Kelas X (Fase E) • Kurikulum Merdeka<br />
+    Pengembang: <span id="footerTeacher">Muh. Kasim Wattimena, S.Pd</span> | Satuan Pendidikan: <span id="footerSchool">SMA Negeri 29 Maluku Tengah</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       DATA & STATE (OFFLINE LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_KEY = "CHEM_BOND_INTERACTIVE_V1";
+
+    const TP_LIST = [
+      "Menjelaskan alasan atom membentuk ikatan kimia.",
+      "Menganalisis kestabilan konfigurasi elektron.",
+      "Menentukan elektron valensi suatu unsur.",
+      "Menjelaskan kaidah duplet dan oktet beserta pengecualiannya.",
+      "Menganalisis proses pembentukan ikatan ion.",
+      "Menganalisis proses pembentukan ikatan kovalen.",
+      "Menjelaskan ikatan kovalen koordinasi.",
+      "Menganalisis proses pembentukan ikatan logam.",
+      "Menggambarkan struktur Lewis.",
+      "Membedakan polaritas ikatan dan molekul.",
+      "Menghubungkan jenis ikatan dengan sifat fisik dan kimia zat.",
+      "Mengidentifikasi penerapan ikatan kimia dalam kehidupan sehari-hari."
+    ];
+
+    const ELEMENTS = [
+      { z: 1, sym: "H", name: "Hidrogen", shells: [1], val: 1, type: "nonmetal", en: 2.20 },
+      { z: 2, sym: "He", name: "Helium", shells: [2], val: 2, type: "noble", en: 0 },
+      { z: 3, sym: "Li", name: "Litium", shells: [2, 1], val: 1, type: "metal", en: 0.98 },
+      { z: 4, sym: "Be", name: "Berilium", shells: [2, 2], val: 2, type: "metal", en: 1.57 },
+      { z: 5, sym: "B", name: "Boron", shells: [2, 3], val: 3, type: "metalloid", en: 2.04 },
+      { z: 6, sym: "C", name: "Karbon", shells: [2, 4], val: 4, type: "nonmetal", en: 2.55 },
+      { z: 7, sym: "N", name: "Nitrogen", shells: [2, 5], val: 5, type: "nonmetal", en: 3.04 },
+      { z: 8, sym: "O", name: "Oksigen", shells: [2, 6], val: 6, type: "nonmetal", en: 3.44 },
+      { z: 9, sym: "F", name: "Fluorin", shells: [2, 7], val: 7, type: "nonmetal", en: 3.98 },
+      { z: 10, sym: "Ne", name: "Neon", shells: [2, 8], val: 8, type: "noble", en: 0 },
+      { z: 11, sym: "Na", name: "Natrium", shells: [2, 8, 1], val: 1, type: "metal", en: 0.93 },
+      { z: 12, sym: "Mg", name: "Magnesium", shells: [2, 8, 2], val: 2, type: "metal", en: 1.31 },
+      { z: 13, sym: "Al", name: "Aluminium", shells: [2, 8, 3], val: 3, type: "metal", en: 1.61 },
+      { z: 17, sym: "Cl", name: "Klorin", shells: [2, 8, 7], val: 7, type: "nonmetal", en: 3.16 },
+      { z: 19, sym: "K", name: "Kalium", shells: [2, 8, 8, 1], val: 1, type: "metal", en: 0.82 },
+      { z: 20, sym: "Ca", name: "Kalsium", shells: [2, 8, 8, 2], val: 2, type: "metal", en: 1.00 },
+      { z: 35, sym: "Br", name: "Bromin", shells: [2, 8, 18, 7], val: 7, type: "nonmetal", en: 2.96 }
+    ];
+
+    const MATERIALS = [
+      {
+        id: 0, title: "1. Kestabilan Atom",
+        concept: "Atom membentuk ikatan kimia untuk mencapai kestabilan konfigurasi elektron seperti gas mulia (duplet untuk He, oktet untuk Ne, Ar, Kr, Xe, Rn).",
+        example: "11Na (2, 8, 1) melepas 1 elektron menjadi Na+ (2, 8); 17Cl (2, 8, 7) menerima 1 elektron menjadi Cl- (2, 8, 8).",
+        qSample: "Tentukan elektron valensi 12Mg dan kecenderungan ionnya.",
+        qDiscuss: "Konfigurasi Mg: 2, 8, 2 → elektron valensi 2, cenderung melepas 2 elektron membentuk Mg2+.",
+        prompt: "Mengapa gas mulia jarang bereaksi secara alami?",
+        quiz: [
+          { q: "Kaidah duplet merujuk pada jumlah elektron valensi...", o: ["2", "4", "6", "8", "10"], a: 0, exp: "Duplet berarti 2 elektron seperti He." },
+          { q: "Konfigurasi elektron 17Cl adalah...", o: ["2, 8, 7", "2, 7, 8", "2, 8, 8", "2, 6, 9", "2, 8, 6"], a: 0, exp: "Kulit K=2, L=8, M=7." },
+          { q: "Atom 11Na mencapai oktet dengan...", o: ["Melepas 1e", "Menangkap 1e", "Berbagi 2e", "Melepas 7e", "Menangkap 2e"], a: 0, exp: "Melepas 1 elektron valensi." },
+          { q: "Pengecualian oktet terjadi pada senyawa...", o: ["BF3", "NaCl", "KBr", "MgO", "CaO"], a: 0, exp: "B pada BF3 hanya memiliki 6 elektron di sekitarnya." },
+          { q: "Elektron valensi 6C adalah...", o: ["4", "2", "6", "8", "1"], a: 0, exp: "Konfigurasi C adalah 2, 4." }
+        ]
+      },
+      {
+        id: 1, title: "2. Ikatan Ion",
+        concept: "Ikatan ion terbentuk akibat serah terima elektron antara atom logam (kation) dan nonlogam (anion), diikuti gaya tarik elektrostatik.",
+        example: "NaCl, MgO, CaCl2, dan KBr. Pada CaCl2, 1 atom Ca melepas 2e untuk 2 atom Cl.",
+        qSample: "Bagaimana pembentukan CaCl2 dari 20Ca dan 17Cl?",
+        qDiscuss: "Ca melepas 2 elektron menjadi Ca2+, masing-masing dari 2 atom Cl menerima 1 elektron menjadi Cl-.",
+        prompt: "Mengapa kristal garam dapur rapuh saat dipukul?",
+        quiz: [
+          { q: "Ikatan ion umumnya terjadi antara...", o: ["Logam & nonlogam", "Nonlogam & nonlogam", "Logam & gas mulia", "Sesama logam", "Metaloid & He"], a: 0, exp: "Serah terima elektron terjadi antara logam dan nonlogam." },
+          { q: "Rumus senyawa ion dari Mg2+ dan O2- adalah...", o: ["MgO", "Mg2O", "MgO2", "Mg2O3", "Mg3O2"], a: 0, exp: "Muatan +2 dan -2 saling menyeimbangkan menjadi MgO." },
+          { q: "Senyawa berikut yang berikatan ion adalah...", o: ["KBr", "H2O", "CO2", "CH4", "NH3"], a: 0, exp: "K (logam) dan Br (nonlogam)." },
+          { q: "Ion yang terbentuk dari atom 19K adalah...", o: ["K+", "K-", "K2+", "K2-", "Netral"], a: 0, exp: "Melepas 1 elektron valensi." },
+          { q: "Gaya yang mengikat kation dan anion disebut...", o: ["Gaya elektrostatik", "Gaya London", "Ikatan hidrogen", "Gaya van der Waals", "Gaya magnet"], a: 0, exp: "Tarikan muatan positif dan negatif." }
+        ]
+      },
+      {
+        id: 2, title: "3. Ikatan Kovalen",
+        concept: "Ikatan kovalen terbentuk dari penggunaan bersama pasangan elektron antar-atom nonlogam: tunggal (1 pasang), rangkap dua (2 pasang), rangkap tiga (3 pasang).",
+        example: "H2 (tunggal), O2 (rangkap dua), N2 (rangkap tiga), H2O, CO2, CH4, NH3.",
+        qSample: "Berapa pasangan elektron ikatan pada molekul N2?",
+        qDiscuss: "Setiap atom N (valensi 5) menyumbang 3 elektron sehingga terbentuk ikatan rangkap tiga (3 PEI).",
+        prompt: "Mengapa air (H2O) memiliki ikatan kovalen, bukan ion?",
+        quiz: [
+          { q: "Ikatan rangkap tiga terdapat pada...", o: ["N2", "H2", "O2", "Cl2", "CH4"], a: 0, exp: "N2 memiliki 3 pasangan elektron bersama." },
+          { q: "Molekul CH4 memiliki PEI sebanyak...", o: ["4", "1", "2", "3", "6"], a: 0, exp: "C mengikat 4 atom H dengan ikatan tunggal." },
+          { q: "Ikatan rangkap dua terdapat pada...", o: ["O2", "HCl", "N2", "NaCl", "HF"], a: 0, exp: "O2 memiliki 2 pasangan elektron bersama." },
+          { q: "Senyawa kovalen nonpolar adalah...", o: ["CH4", "HCl", "NH3", "H2O", "HF"], a: 0, exp: "Bentuk tetrahedral simetris." },
+          { q: "Jumlah elektron yang dipakai bersama pada ikatan tunggal...", o: ["2 elektron", "1 elektron", "4 elektron", "6 elektron", "8 elektron"], a: 0, exp: "1 pasang = 2 elektron." }
+        ]
+      },
+      {
+        id: 3, title: "4. Kovalen Koordinasi",
+        concept: "Ikatan kovalen koordinasi adalah ikatan kovalen yang pasangan elektron bersamanya berasal dari satu atom donor saja.",
+        example: "Pembentukan NH4+ (NH3 mendonorkan PEB ke H+) dan H3O+ (H2O mendonorkan PEB ke H+).",
+        qSample: "Mengapa ion H+ dapat berikatan dengan NH3 membentuk NH4+?",
+        qDiscuss: "H+ tidak memiliki elektron, sehingga NH3 menyumbangkan 1 pasangan elektron bebas (PEB) secara koordinasi.",
+        prompt: "Apa syarat utama terbentuknya ikatan kovalen koordinasi?",
+        quiz: [
+          { q: "Contoh ion dengan ikatan koordinasi adalah...", o: ["NH4+", "NaCl", "H2", "Cl2", "KBr"], a: 0, exp: "NH4+ memiliki ikatan koordinasi dari N ke H+." },
+          { q: "Atom donor pada H3O+ adalah...", o: ["O", "H", "Cl", "N", "C"], a: 0, exp: "Atom O pada H2O mendonorkan PEB." },
+          { q: "Pasangan elektron koordinasi berasal dari...", o: ["Satu atom saja", "Dua atom seimbang", "Inti atom", "Neutron", "Proton"], a: 0, exp: "Donor tunggal." },
+          { q: "Ion hidronium ditulis sebagai...", o: ["H3O+", "OH-", "NH3", "O2-", "H2+"], a: 0, exp: "H2O + H+ -> H3O+." },
+          { q: "Setelah terbentuk, sifat ikatan koordinasi...", o: ["Sama seperti kovalen", "Selalu ionik", "Selalu logam", "Lebih lemah dari van der Waals", "Tidak stabil"], a: 0, exp: "Kekuatannya setara ikatan kovalen." }
+        ]
+      },
+      {
+        id: 4, title: "5. Ikatan Logam",
+        concept: "Model lautan elektron: ion-ion positif logam berada dalam lautan elektron valensi yang terdelokalisasi bebas bergerak.",
+        example: "Besi (Fe), Aluminium (Al), Tembaga (Cu) — menghantar listrik & panas, berkilau, dapat ditempa dan ditarik menjadi kawat.",
+        qSample: "Mengapa logam dapat ditempa menjadi lembaran tanpa pecah?",
+        qDiscuss: "Elektron terdelokalisasi menjaga gaya tarik tetap ada saat lapisan kation bergeser.",
+        prompt: "Mengapa kabel listrik umumnya menggunakan tembaga atau aluminium?",
+        quiz: [
+          { q: "Model ikatan logam dikenal sebagai...", o: ["Lautan elektron", "Transfer proton", "Duplet kovalen", "Dipol permanen", "Kisi ionik"], a: 0, exp: "Elektron valensi terdelokalisasi." },
+          { q: "Sifat logam menghantar listrik disebabkan oleh...", o: ["Elektron bebas", "Neutron", "Proton diam", "Molekul netral", "Ikatan rangkap"], a: 0, exp: "Elektron bergerak bebas membawa muatan." },
+          { q: "Dapat ditarik menjadi kawat disebut...", o: ["Ductile", "Brittle", "Volatile", "Polar", "Amorf"], a: 0, exp: "Ductile = keuletan/dapat ditarik." },
+          { q: "Kilap logam terjadi karena...", o: ["Pemantulan foton oleh elektron", "Penguapan", "Sublimasi", "Oksidasi", "Ionisasi"], a: 0, exp: "Elektron menyerap & memancarkan cahaya." },
+          { q: "Contoh logam pada peralatan masak adalah...", o: ["Aluminium", "Belalang", "Belerang", "Karbon", "Neon"], a: 0, exp: "Konduktivitas panas tinggi & ringan." }
+        ]
+      },
+      {
+        id: 5, title: "6. Polaritas",
+        concept: "Polaritas ikatan dipengaruhi selisih keelektronegatifan; polaritas molekul ditentukan oleh polaritas ikatan dan simetri bentuk molekul.",
+        example: "HCl polar; CO2 nonpolar (simetris meski ikatan C=O polar); H2O polar (bentuk bengkok, momen dipol tidak nol).",
+        qSample: "Mengapa CCl4 nonpolar padahal ikatan C-Cl bersifat polar?",
+        qDiscuss: "Geometri tetrahedral simetris menyebabkan vektor momen dipol saling meniadakan (μ = 0).",
+        prompt: "Bagaimana cara memprediksi molekul polar tanpa menghitung angka?",
+        quiz: [
+          { q: "Molekul polar memiliki...", o: ["Momen dipol netto ≠ 0", "Selalu simetris", "Tanpa elektron", "Hanya atom logam", "Massa 0"], a: 0, exp: "Distribusi muatan tidak seimbang." },
+          { q: "CO2 bersifat nonpolar karena...", o: ["Bentuk linear simetris", "Tidak ada O", "Ikatan ion", "Sangat berat", "Mudah menguap"], a: 0, exp: "Dipol saling meniadakan." },
+          { q: "Keelektronegatifan tertinggi dimiliki oleh...", o: ["Fluorin (F)", "Natrium (Na)", "Kalium (K)", "Litium (Li)", "Kalsium (Ca)"], a: 0, exp: "F memiliki elektronegativitas ~3,98." },
+          { q: "Air (H2O) bersifat polar karena...", o: ["Bentuk bengkok & PEB di O", "Linear", "Nonlogam tunggal", "Ionik", "Gas mulia"], a: 0, exp: "Resultan momen dipol ≠ 0." },
+          { q: "Ikatan kovalen nonpolar terjadi jika ΔEN...", o: ["≈ 0", "Sangat besar", "Negatif", "Selalu > 2", "Tak terhingga"], a: 0, exp: "Perbedaan keelektronegatifan sangat kecil." }
+        ]
+      },
+      {
+        id: 6, title: "7. Penerapan dalam Kehidupan",
+        concept: "Ikatan kimia menjelaskan sifat bahan sehari-hari: garam dapur (ion), air & gula (kovalen), besi/aluminium/tembaga (logam).",
+        example: "Pengolahan hasil perikanan (penggaraman/pengawetan ikan memanfaatkan sifat osmotik garam NaCl, pendinginan es/air, kemasan plastik kovalen).",
+        qSample: "Mengapa garam dapur (NaCl) efektif dalam pengawetan ikan tradisional?",
+        qDiscuss: "NaCl terdisosiasi menjadi ion Na+ dan Cl- yang menurunkan aktivitas air sehingga menghambat mikroba pembusuk.",
+        prompt: "Bagaimana pemilihan wadah plastik (kovalen) dan kaleng (logam) memengaruhi mutu pangan?",
+        quiz: [
+          { q: "Garam dapur tergolong senyawa...", o: ["Ion", "Kovalen nonpolar", "Logam", "Gas mulia", "Polimer"], a: 0, exp: "Na+ dan Cl-." },
+          { q: "Gula (sukrosa) larut dalam air karena...", o: ["Interaksi antarmolekul polar", "Ikatan logam", "Reaksi nuklir", "Ionisasi inti", "Sublimasi"], a: 0, exp: "Gaya antarmolekul / ikatan hidrogen." },
+          { q: "Pengolahan hasil perikanan dengan penggaraman memakai...", o: ["NaCl", "Fe", "He", "CH4", "Ne"], a: 0, exp: "Garam dapur." },
+          { q: "Kabel listrik memanfaatkan sifat...", o: ["Konduktivitas logam", "Kerapuhan ion", "Ketidaklarutan", "Sublimasi", "Radioaktivitas"], a: 0, exp: "Aliran elektron bebas." },
+          { q: "Perhiasan emas dicampur logam lain agar...", o: ["Lebih kuat & tahan gores", "Mudah meleleh", "Menjadi gas", "Berubah warna jadi biru", "Larut air"], a: 0, exp: "Paduan logam meningkatkan kekerasan." }
+        ]
+      }
+    ];
+
+    const DIAGNOSTIC_QS = [
+      { q: "Nomor atom menunjukkan jumlah...", o: ["Proton", "Neutron", "Kulit", "Molekul", "Ion"], a: 0 },
+      { q: "Konfigurasi elektron 8O adalah...", o: ["2, 6", "2, 8", "6, 2", "2, 4", "8"], a: 0 },
+      { q: "Elektron valensi 11Na adalah...", o: ["1", "2", "3", "7", "8"], a: 0 },
+      { q: "Unsur gas mulia terletak di golongan...", o: ["VIIIA", "IA", "IIA", "VIIA", "IIIA"], a: 0 },
+      { q: "Atom netral memiliki jumlah proton...", o: ["Sama dengan elektron", "Lebih kecil dari elektron", "0", "Selalu genap", "Sama dengan massa"], a: 0 },
+      { q: "Kulit ke-2 maksimal terisi...", o: ["8 elektron", "2 elektron", "18 elektron", "32 elektron", "1 elektron"], a: 0 },
+      { q: "19K termasuk golongan...", o: ["IA (logam alkali)", "VIIA", "VIIIA", "IVA", "VIA"], a: 0 },
+      { q: "Ion Mg2+ terbentuk dari atom Mg dengan...", o: ["Melepas 2e", "Menangkap 2e", "Melepas 1e", "Menangkap 1e", "Berbagi 2e"], a: 0 },
+      { q: "Unsur 17Cl cenderung membentuk ion...", o: ["Cl-", "Cl+", "Cl2+", "Netral", "Cl3-"], a: 0 },
+      { q: "Sistem periodik modern disusun berdasarkan...", o: ["Kenaikan nomor atom", "Warna", "Harga", "Bau", "Kekerasan"], a: 0 }
+    ];
+
+    function buildDefaultPgBank() {
+      const levels = [
+        ...Array(12).fill("L1"),
+        ...Array(10).fill("L2"),
+        ...Array(8).fill("L3")
+      ];
+      const base = [
+        ["Alasan utama atom membentuk ikatan kimia adalah...", ["Mencapai kestabilan", "Menambah massa", "Mengubah proton", "Menghilangkan inti", "Menaikkan suhu"], 0],
+        ["Kaidah oktet terpenuhi bila elektron valensi...", ["8", "2", "4", "6", "10"], 0],
+        ["Contoh senyawa ikatan ion adalah...", ["NaCl", "H2", "O2", "CH4", "NH3"], 0],
+        ["Ikatan kovalen tunggal terdiri atas...", ["1 PEI", "2 PEI", "3 PEI", "4 PEI", "0 PEI"], 0],
+        ["Ikatan kovalen rangkap tiga terdapat pada...", ["N2", "O2", "H2", "F2", "HCl"], 0],
+        ["Lautan elektron merupakan model ikatan...", ["Logam", "Ion", "Kovalen polar", "Koordinasi", "Hidrogen"], 0],
+        ["Ion NH4+ memiliki ikatan...", ["Kovalen koordinasi", "Ion murni", "Logam", "Van der Waals", "Nonpolar"], 0],
+        ["Molekul dengan ikatan kovalen nonpolar adalah...", ["Cl2", "HCl", "H2O", "HF", "NH3"], 0],
+        ["Sifat utama senyawa ion dalam lelehan adalah...", ["Menghantar listrik", "Isolator", "Gas", "Lunak", "Mudah menguap"], 0],
+        ["Elektron valensi 13Al adalah...", ["3", "1", "2", "5", "7"], 0],
+        ["Kation adalah ion bermuatan...", ["Positif", "Negatif", "Netral", "Ganda negatif", "Nol"], 0],
+        ["Senyawa yang digunakan sebagai garam dapur adalah...", ["NaCl", "CO2", "CH4", "Fe", "Cu"], 0]
+      ];
+      const bank = [];
+      for (let i = 0; i < 30; i++) {
+        const b = base[i % base.length];
+        bank.push({
+          id: i + 1,
+          level: levels[i],
+          q: i < base.length ? b[0] : `${b[0]} (Paket ${Math.floor(i / base.length) + 1})`,
+          options: [...b[1]],
+          ans: b[2],
+          exp: `Pembahasan (${levels[i]}): ${b[1][b[2]]} sesuai konsep ikatan kimia Fase E.`
+        });
+      }
+      return bank;
+    }
+
+    const DEFAULT_ESSAYS = [
+      { id: 1, level: "L1", q: "Jelaskan perbedaan mendasar antara ikatan ion dan ikatan kovalen.", rubric: "Menyebutkan serah terima elektron (ion) & penggunaan bersama (kovalen) + contoh." },
+      { id: 2, level: "L1", q: "Mengapa logam dapat menghantarkan listrik dan panas dengan baik?", rubric: "Menjelaskan keberadaan elektron valensi terdelokalisasi (lautan elektron)." },
+      { id: 3, level: "L2", q: "Gambarkan secara deskriptif proses pembentukan ikatan kovalen koordinasi pada ion NH4+.", rubric: "Menjelaskan NH3 mendonorkan PEB kepada ion H+." },
+      { id: 4, level: "L2", q: "Mengapa CO2 bersifat nonpolar sedangkan H2O bersifat polar?", rubric: "Mengaitkan keelektronegatifan dan simetri bentuk molekul (linear vs bengkok)." },
+      { id: 5, level: "L3", q: "Analisis mengapa garam dapur (NaCl) dan es/air berperan penting dalam pengolahan hasil perikanan.", rubric: "Menghubungkan disosiasi ion Na+/Cl-, tekanan osmotik, dan sifat pelarut polar air." }
+    ];
+
+    function defaultState() {
+      return {
+        config: {
+          school: "SMA Negeri 29 Maluku Tengah",
+          teacher: "Muh. Kasim Wattimena, S.Pd",
+          className: "X Fase E",
+          kktp: 75,
+          durationMin: 45
+        },
+        path: "Menengah",
+        xp: 0,
+        completedMaterials: [],
+        completedGames: [],
+        labCompleted: false,
+        diagnosticDone: false,
+        diagnosticScore: 0,
+        reflectionDone: false,
+        badges: {
+          electron: false,
+          ionic: false,
+          covalent: false,
+          metallic: false,
+          master: false
+        },
+        pgBank: buildDefaultPgBank(),
+        essays: DEFAULT_ESSAYS,
+        results: [],
+        reflections: [],
+        lkpd: {}
+      };
+    }
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Gagal menyimpan ke LocalStorage.");
+      }
+      syncHud();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    /* =========================================================================
+       NAVIGATION & ACCESSIBILITY
+       ========================================================================= */
+    function navigate(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + viewId) || document.getElementById("view-home");
+      target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (viewId === "lab") drawLabCanvas();
+      if (viewId === "results") renderResults();
+      if (viewId === "teacher") syncTeacherUI();
+    }
+
+    let fontScale = 1;
+    function adjustFont(delta) {
+      fontScale = Math.min(1.32, Math.max(0.88, +(fontScale + delta).toFixed(2)));
+      document.documentElement.style.setProperty("--font-scale", fontScale);
+      showToast(`Ukuran huruf: ${Math.round(fontScale * 100)}%`);
+    }
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+      showToast(`Mode ${html.dataset.theme === "dark" ? "Gelap" : "Terang"} aktif`);
+    }
+    function toggleAnim() {
+      document.body.classList.toggle("paused");
+      const paused = document.body.classList.contains("paused");
+      document.getElementById("animBtn").textContent = paused ? "Lanjut Animasi" : "Jeda Animasi";
+      showToast(paused ? "Animasi dijeda" : "Animasi dilanjutkan");
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function addXp(amount, reason) {
+      state.xp += amount;
+      checkBadges();
+      saveState();
+      if (reason) showToast(`+${amount} XP • ${reason}`);
+    }
+
+    function checkBadges() {
+      const m = state.completedMaterials;
+      if (m.includes(0)) state.badges.electron = true;
+      if (m.includes(1)) state.badges.ionic = true;
+      if (m.includes(2) || m.includes(3)) state.badges.covalent = true;
+      if (m.includes(4)) state.badges.metallic = true;
+      if (m.length >= 7 && state.results.some(r => r.score >= state.config.kktp)) {
+        state.badges.master = true;
+      }
+    }
+
+    function calcProgress() {
+      let pts = 0;
+      pts += (state.completedMaterials.length / 7) * 40;
+      pts += state.labCompleted ? 15 : 0;
+      pts += Math.min(state.completedGames.length, 3) * 5;
+      pts += state.diagnosticDone ? 10 : 0;
+      pts += state.results.length > 0 ? 15 : 0;
+      pts += state.reflectionDone ? 5 : 0;
+      return Math.min(100, Math.round(pts));
+    }
+
+    function syncHud() {
+      const lv = Math.floor(state.xp / 100) + 1;
+      const prog = calcProgress();
+      document.getElementById("topXp").textContent = `XP: ${state.xp} • Lv.${lv}`;
+      document.getElementById("topProg").textContent = `Progres: ${prog}%`;
+      document.getElementById("homeProgLabel").textContent = `${prog}%`;
+      document.getElementById("homeProgBar").style.width = `${prog}%`;
+      document.getElementById("activePathBadge").textContent = `Jalur: ${state.path}`;
+      document.getElementById("homeSchool").textContent = state.config.school;
+      document.getElementById("homeTeacher").textContent = state.config.teacher;
+      document.getElementById("footerSchool").textContent = state.config.school;
+      document.getElementById("footerTeacher").textContent = state.config.teacher;
+      document.getElementById("certSign").textContent = `${state.config.teacher} • ${state.config.school}`;
+    }
+
+    /* =========================================================================
+       CP, TP, CONCEPT MAP & DIFFERENTIATION
+       ========================================================================= */
+    function renderTpAndMap() {
+      document.getElementById("tpList").innerHTML = TP_LIST.map(t => `<li style="margin-bottom:6px;">${t}</li>`).join("");
+      const branches = [
+        { title: "Kestabilan Atom", subs: ["Elektron Valensi", "Konfigurasi", "Duplet & Oktet"], mat: 0 },
+        { title: "Ikatan Ion", subs: ["NaCl", "MgO", "CaCl2", "KBr"], mat: 1 },
+        { title: "Ikatan Kovalen", subs: ["Tunggal", "Rangkap Dua", "Rangkap Tiga", "Koordinasi"], mat: 2 },
+        { title: "Ikatan Logam", subs: ["Lautan Elektron", "Sifat Fisik"], mat: 4 },
+        { title: "Polaritas", subs: ["Keelektronegatifan", "Momen Dipol"], mat: 5 },
+        { title: "Penerapan", subs: ["Garam", "Air", "Logam", "Perikanan"], mat: 6 }
+      ];
+      document.getElementById("conceptMapBranches").innerHTML = branches.map(b => `
+        <div class="cmap-node" onclick="openMaterial(${b.mat})">
+          <strong>${b.title}</strong>
+          <div class="cmap-sub">${b.subs.map(s => `<span class="tag">${s}</span>`).join("")}</div>
+        </div>
+      `).join("");
+    }
+    function selectPath(p) {
+      state.path = p;
+      saveState();
+      showToast(`Jalur ${p} dipilih`);
+      navigate("materials");
+    }
+
+    /* =========================================================================
+       MATERIALS & FORMATIVE QUIZ (7 SUBMATERI x 5 SOAL)
+       ========================================================================= */
+    let currentMatIdx = 0;
+    function renderMaterialTabs() {
+      const wrap = document.getElementById("materialTabs");
+      wrap.innerHTML = MATERIALS.map((m, i) => `
+        <button class="tab ${i === currentMatIdx ? "active" : ""}" onclick="openMaterial(${i})">${m.title}</button>
+      `).join("");
+    }
+    function openMaterial(idx) {
+      currentMatIdx = idx;
+      renderMaterialTabs();
+      navigate("materials");
+      const m = MATERIALS[idx];
+      const pathNote = state.path === "Dasar"
+        ? "Fokus panduan langkah demi langkah dan contoh sederhana."
+        : state.path === "Lanjutan"
+          ? "Tantangan analisis pengecualian, vektor dipol, dan HOTS."
+          : "Latihan penerapan konsep inti dan struktur Lewis.";
+
+      const simHtml = idx === 0 ? `
+        <div class="card" style="margin:12px 0;">
+          <h4>Simulasi Kulit &amp; Elektron Atom</h4>
+          <select id="atomSimSelect" onchange="renderAtomShells()" style="max-width:260px;margin-bottom:10px;">
+            ${ELEMENTS.map(e => `<option value="${e.z}">${e.z} - ${e.name} (${e.sym})</option>`).join("")}
+          </select>
+          <div id="atomShellOutput"></div>
+        </div>` : "";
+
+      const quizHtml = m.quiz.map((q, qi) => `
+        <div class="card" style="margin-bottom:10px;padding:14px;">
+          <strong>${qi + 1}. ${q.q}</strong>
+          <div style="margin-top:8px;display:grid;gap:6px;">
+            ${q.o.map((opt, oi) => `
+              <label style="font-weight:500;cursor:pointer;">
+                <input type="radio" name="mq_${idx}_${qi}" value="${oi}" style="width:auto;margin-right:6px;" /> ${String.fromCharCode(65 + oi)}. ${opt}
+              </label>
+            `).join("")}
+          </div>
+          <div id="mq_fb_${idx}_${qi}" class="muted" style="margin-top:6px;"></div>
+        </div>
+      `).join("");
+
+      document.getElementById("materialContent").innerHTML = `
+        <div class="card" style="margin-bottom:14px;">
+          <span class="tag">Jalur ${state.path}</span>
+          <h3 style="margin:8px 0;">${m.title}</h3>
+          <p class="muted">${pathNote}</p>
+          <p><strong>Penjelasan Konsep:</strong> ${m.concept}</p>
+          <p><strong>Contoh Konkret:</strong> ${m.example}</p>
+          <p><strong>Pertanyaan Pemantik:</strong> <em>${m.prompt}</em></p>
+          <div class="card" style="background:var(--surface-soft);padding:12px;">
+            <strong>Contoh Soal:</strong> ${m.qSample}<br />
+            <strong>Pembahasan:</strong> ${m.qDiscuss}
+          </div>
+          ${simHtml}
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button onclick="openMaterial(${Math.max(0, idx - 1)})">Sebelumnya</button>
+            <button class="btn-primary" onclick="openMaterial(${Math.min(MATERIALS.length - 1, idx + 1)})">Berikutnya</button>
+          </div>
+        </div>
+        <h3>Kuis Formatif (5 Soal)</h3>
+        ${quizHtml}
+        <button class="btn-success" onclick="submitFormatif(${idx})">Periksa Kuis Formatif</button>
+        <div id="formatifSummary" class="card" style="margin-top:12px;display:none;"></div>
+      `;
+      if (idx === 0) renderAtomShells();
+    }
+
+    function renderAtomShells() {
+      const z = +document.getElementById("atomSimSelect").value;
+      const el = ELEMENTS.find(e => e.z === z) || ELEMENTS[0];
+      document.getElementById("atomShellOutput").innerHTML = `
+        <div>Nomor Atom: <strong>${el.z}</strong> • Konfigurasi: <strong>${el.shells.join(", ")}</strong> • Elektron Valensi: <strong>${el.val}</strong></div>
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;">
+          ${el.shells.map((c, i) => `<span class="tag">Kulit ${i + 1}: ${c} e⁻</span>`).join("")}
+        </div>
+      `;
+    }
+
+    function submitFormatif(idx) {
+      const m = MATERIALS[idx];
+      let correct = 0;
+      m.quiz.forEach((q, qi) => {
+        const sel = document.querySelector(`input[name="mq_${idx}_${qi}"]:checked`);
+        const fb = document.getElementById(`mq_fb_${idx}_${qi}`);
+        if (sel && +sel.value === q.a) {
+          correct++;
+          fb.innerHTML = `<span style="color:var(--success);font-weight:700;">✓ Benar.</span> ${q.exp}`;
+        } else {
+          fb.innerHTML = `<span style="color:var(--danger);font-weight:700;">✗ Belum tepat.</span> Kunci: ${String.fromCharCode(65 + q.a)}. ${q.exp}`;
+        }
+      });
+      const score = Math.round((correct / m.quiz.length) * 100);
+      if (!state.completedMaterials.includes(idx)) state.completedMaterials.push(idx);
+      addXp(correct * 10, `Kuis ${m.title} (${score}%)`);
+      const box = document.getElementById("formatifSummary");
+      box.style.display = "block";
+      box.innerHTML = `<strong>Skor Formatif: ${score}/100</strong> (${correct}/${m.quiz.length} benar). Anda dapat mengulang kuis kapan saja.`;
+    }
+
+    /* =========================================================================
+       VIRTUAL LAB (PERIODIC TABLE + CANVAS)
+       ========================================================================= */
+    let selectedAtoms = [];
+    let lastBondMode = "sharing";
+
+    function renderPeriodicTable() {
+      document.getElementById("periodicTable").innerHTML = ELEMENTS.map(e => `
+        <button class="elem-btn ${selectedAtoms.some(a => a.z === e.z) ? "selected" : ""}" onclick="toggleAtom(${e.z})">
+          <span style="font-size:0.68rem;opacity:0.8;">${e.z}</span>
+          <strong style="font-size:1rem;">${e.sym}</strong>
+          <span style="font-size:0.62rem;">val:${e.val}</span>
+        </button>
+      `).join("");
+      updateSelectedAtomsInfo();
+    }
+
+    function toggleAtom(z) {
+      const el = ELEMENTS.find(e => e.z === z);
+      const idx = selectedAtoms.findIndex(a => a.z === z);
+      if (idx >= 0) selectedAtoms.splice(idx, 1);
+      else if (selectedAtoms.length < 3) selectedAtoms.push(el);
+      else selectedAtoms[selectedAtoms.length - 1] = el;
+      renderPeriodicTable();
+      drawLabCanvas();
+    }
+
+    function updateSelectedAtomsInfo() {
+      const box = document.getElementById("selectedAtomsInfo");
+      if (!selectedAtoms.length) { box.textContent = "Belum ada atom dipilih."; return; }
+      box.innerHTML = selectedAtoms.map(a =>
+        `<span class="tag">${a.sym} (Z=${a.z}, konfig: ${a.shells.join(",")}, val=${a.val})</span>`
+      ).join(" ");
+    }
+
+    function runLabBond(mode) {
+      if (mode !== "replay") lastBondMode = mode;
+      state.labCompleted = true;
+      addXp(15, "Simulasi Lab Virtual");
+      drawLabCanvas();
+      const exp = document.getElementById("labExplanation");
+      if (selectedAtoms.length < 2) {
+        exp.textContent = "Pilih minimal 2 atom untuk menyimulasikan pembentukan ikatan.";
+        return;
+      }
+      const [a, b] = selectedAtoms;
+      if (lastBondMode === "transfer") {
+        exp.innerHTML = `<strong>Ikatan Ion:</strong> ${a.name} (${a.type}) dan ${b.name} (${b.type}) berinteraksi melalui serah terima elektron membentuk gaya tarik elektrostatik.`;
+      } else {
+        exp.innerHTML = `<strong>Ikatan Kovalen:</strong> ${a.name} dan ${b.name} menggunakan bersama pasangan elektron (ΔEN = ${Math.abs(a.en - b.en).toFixed(2)}).`;
+      }
+    }
+
+    function checkLabAnswer() {
+      const input = document.getElementById("lewisInput").value.trim();
+      const exp = document.getElementById("labExplanation");
+      if (selectedAtoms.length < 2) { exp.textContent = "Pilih minimal 2 atom terlebih dahulu."; return; }
+      if (!input) { exp.textContent = "Silakan isi struktur Lewis sebelum cek jawaban."; return; }
+      addXp(20, "Cek Struktur Lewis");
+      exp.innerHTML = `<strong style="color:var(--success);">✓ Struktur Lewis tercatat:</strong> <code>${input}</code>. Pastikan jumlah elektron valensi sesuai dengan kaidah duplet/oktet.`;
+    }
+
+    function resetLab() {
+      selectedAtoms = [];
+      document.getElementById("lewisInput").value = "";
+      renderPeriodicTable();
+      drawLabCanvas();
+      document.getElementById("labExplanation").textContent = "Laboratorium direset.";
+    }
+
+    function drawLabCanvas() {
+      const c = document.getElementById("labCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 14px sans-serif";
+      if (selectedAtoms.length < 2) {
+        ctx.fillText("Pilih 2 atom pada tabel periodik di atas.", 24, 110);
+        return;
+      }
+      const positions = [150, 370];
+      selectedAtoms.slice(0, 2).forEach((atom, i) => {
+        const x = positions[i], y = 110;
+        ctx.strokeStyle = "rgba(56,189,248,0.6)";
+        ctx.beginPath(); ctx.arc(x, y, 52, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = atom.type === "metal" ? "#8b5cf6" : "#06b6d4";
+        ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.textAlign = "center";
+        ctx.fillText(atom.sym, x, y + 5);
+      });
+      ctx.strokeStyle = lastBondMode === "transfer" ? "#f59e0b" : "#10b981";
+      ctx.setLineDash(lastBondMode === "transfer" ? [8, 6] : []);
+      ctx.beginPath(); ctx.moveTo(180, 110); ctx.lineTo(340, 110); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(lastBondMode === "transfer" ? "Transfer Elektron (Ion)" : "Pasangan Elektron Bersama (Kovalen)", 260, 42);
+    }
+
+    /* =========================================================================
+       6 EDUCATIONAL GAMES
+       ========================================================================= */
+    const GAME_LEVELS = [
+      [
+        { g: 0, prompt: "Elektron valensi 11Na adalah...", opts: ["1", "2", "7", "8"], ans: 0 },
+        { g: 0, prompt: "Elektron valensi 8O adalah...", opts: ["2", "4", "6", "8"], ans: 2 },
+        { g: 0, prompt: "Elektron valensi 20Ca adalah...", opts: ["1", "2", "4", "6"], ans: 1 }
+      ],
+      [
+        { g: 1, prompt: "Pindahkan elektron untuk membentuk NaCl:", opts: ["Na melepas 1e ke Cl", "Cl melepas 1e ke Na", "Berbagi 4e"], ans: 0 },
+        { g: 1, prompt: "Pembentukan MgO melibatkan transfer...", opts: ["2 elektron", "1 elektron", "3 elektron"], ans: 0 }
+      ],
+      [
+        { g: 2, prompt: "Susun pasangan elektron untuk N2:", opts: ["3 PEI (rangkap tiga)", "1 PEI", "2 PEI"], ans: 0 },
+        { g: 2, prompt: "Susun pasangan elektron untuk H2O:", opts: ["2 PEI + 2 PEB", "4 PEI", "1 PEI"], ans: 0 }
+      ],
+      [
+        { g: 3, prompt: "Struktur Lewis tepat untuk F2 adalah...", opts: [":F:F:", ":F::F:", "F-F"], ans: 0 },
+        { g: 3, prompt: "Struktur Lewis tepat untuk O2 adalah...", opts: [":O::O:", ":O:O:", "O≡O"], ans: 0 }
+      ],
+      [
+        { g: 4, prompt: "Detektif: Zat padat, lelehannya menghantar listrik, rapuh →", opts: ["Senyawa Ion", "Logam", "Kovalen Nonpolar"], ans: 0 },
+        { g: 4, prompt: "Detektif: Mengkilap, ulet, konduktor panas →", opts: ["Ikatan Logam", "Ikatan Ion", "Kovalen"], ans: 0 }
+      ],
+      [
+        { g: 5, prompt: "Petualangan Lv.1: Gerbang Kestabilan (10Ne) →", opts: ["Oktet (8)", "Duplet (2)", "6"], ans: 0 },
+        { g: 5, prompt: "Petualangan Lv.2: Jembatan Koordinasi (NH4+) →", opts: ["Donor dari N", "Donor dari H", "Transfer ion"], ans: 0 }
+      ]
+    ];
+
+    let gState = { idx: 0, qIdx: 0, score: 0, lives: 3 };
+    function initGame() {
+      const idx = +document.getElementById("gameSelect").value;
+      gState = { idx, qIdx: 0, score: 0, lives: 3 };
+      renderGameTurn();
+    }
+    function renderGameTurn() {
+      const pool = GAME_LEVELS[gState.idx];
+      const item = pool[gState.qIdx % pool.length];
+      const player = document.getElementById("playerName").value || "Pemain";
+      const stars = gState.score >= 40 ? "★★★" : gState.score >= 20 ? "★★☆" : "★☆☆";
+      document.getElementById("gLevel").textContent = `Level: ${gState.qIdx + 1}`;
+      document.getElementById("gScore").textContent = `Skor: ${gState.score}`;
+      document.getElementById("gLives").textContent = `Nyawa: ${"♥".repeat(Math.max(0, gState.lives))}`;
+      document.getElementById("gStars").textContent = `Bintang: ${stars}`;
+
+      document.getElementById("gameStage").innerHTML = `
+        <div class="muted">Pemain: <strong>${player}</strong> • Petunjuk: Pilih jawaban paling tepat sesuai konsep ikatan kimia.</div>
+        <h3 style="margin:12px 0;">${item.prompt}</h3>
+        <div style="display:grid;gap:8px;">
+          ${item.opts.map((o, i) => `<button onclick="answerGame(${i})">${o}</button>`).join("")}
+        </div>
+        <div id="gameFeedback" style="margin-top:10px;font-weight:700;"></div>
+      `;
+    }
+    function answerGame(choice) {
+      const pool = GAME_LEVELS[gState.idx];
+      const item = pool[gState.qIdx % pool.length];
+      const fb = document.getElementById("gameFeedback");
+      if (choice === item.ans) {
+        gState.score += 20;
+        if (!state.completedGames.includes(gState.idx)) state.completedGames.push(gState.idx);
+        addXp(15, "Game Edukasi");
+        fb.innerHTML = `<span style="color:var(--success);">🎉 Hebat! Jawaban benar (+20 skor).</span>`;
+        gState.qIdx++;
+      } else {
+        gState.lives--;
+        fb.innerHTML = `<span style="color:var(--danger);">Kurang tepat, nyawa berkurang.</span>`;
+      }
+      if (gState.lives <= 0) {
+        document.getElementById("gameStage").innerHTML = `<h3>Permainan Selesai</h3><p>Skor akhir: <strong>${gState.score}</strong>. Klik <em>Mainkan Lagi</em>.</p>`;
+        return;
+      }
+      setTimeout(renderGameTurn, 550);
+    }
+
+    /* =========================================================================
+       LKPD INTERACTIVE
+       ========================================================================= */
+    function loadLkpd() {
+      const d = state.lkpd || {};
+      ["Name", "Class", "Absen", "Date", "Group", "1", "2", "3", "4", "5"].forEach(k => {
+        const el = document.getElementById("lkpd" + k);
+        if (el && d[k] !== undefined) el.value = d[k];
+      });
+    }
+    function saveLkpd() {
+      const d = {};
+      ["Name", "Class", "Absen", "Date", "Group", "1", "2", "3", "4", "5"].forEach(k => {
+        d[k] = document.getElementById("lkpd" + k)?.value || "";
+      });
+      state.lkpd = d;
+      addXp(20, "Simpan LKPD");
+      showToast("LKPD tersimpan di LocalStorage.");
+    }
+    function downloadLkpd(ext) {
+      saveLkpd();
+      const content = ext === "json"
+        ? JSON.stringify(state.lkpd, null, 2)
+        : Object.entries(state.lkpd).map(([k, v]) => `${k}: ${v}`).join("\n");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `LKPD_Ikatan_Kimia.${ext}`;
+      a.click();
+    }
+
+    /* =========================================================================
+       DIAGNOSTIC & SUMMATIVE EXAM
+       ========================================================================= */
+    function renderDiagnostic() {
+      document.getElementById("diagQuestions").innerHTML = DIAGNOSTIC_QS.map((q, i) => `
+        <div class="card" style="margin-bottom:10px;padding:13px;">
+          <strong>${i + 1}. ${q.q}</strong>
+          <div style="margin-top:6px;">
+            ${q.o.map((opt, oi) => `<label style="display:inline-block;margin-right:14px;font-weight:500;"><input type="radio" name="dq_${i}" value="${oi}" style="width:auto;" /> ${opt}</label>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+    function submitDiagnostic() {
+      let c = 0;
+      DIAGNOSTIC_QS.forEach((q, i) => {
+        const s = document.querySelector(`input[name="dq_${i}"]:checked`);
+        if (s && +s.value === q.a) c++;
+      });
+      const score = c * 10;
+      state.diagnosticDone = true;
+      state.diagnosticScore = score;
+      const rec = score < 60 ? "Jalur Dasar (ulangi struktur atom & konfigurasi)" : score < 85 ? "Jalur Menengah" : "Jalur Lanjutan (HOTS & polaritas)";
+      state.path = score < 60 ? "Dasar" : score < 85 ? "Menengah" : "Lanjutan";
+      addXp(25, "Asesmen Diagnostik");
+      const box = document.getElementById("diagResult");
+      box.style.display = "block";
+      box.innerHTML = `<h3>Skor Diagnostik: ${score}/100</h3><p>Rekomendasi otomatis: <strong>${rec}</strong>.</p>`;
+    }
+
+    let examOrder = [];
+    let examTimerId = null;
+    let examSecondsLeft = 45 * 60;
+
+    function startExam() {
+      examOrder = state.pgBank.map((_, i) => i).sort(() => Math.random() - 0.5);
+      examSecondsLeft = (state.config.durationMin || 45) * 60;
+      clearInterval(examTimerId);
+      examTimerId = setInterval(() => {
+        examSecondsLeft = Math.max(0, examSecondsLeft - 1);
+        const m = String(Math.floor(examSecondsLeft / 60)).padStart(2, "0");
+        const s = String(examSecondsLeft % 60).padStart(2, "0");
+        document.getElementById("examTimer").textContent = `Waktu: ${m}:${s}`;
+        if (examSecondsLeft === 0) { clearInterval(examTimerId); submitExam(); }
+      }, 1000);
+      renderExam();
+      showToast("Soal PG diacak & timer dimulai.");
+    }
+
+    function renderExam() {
+      if (!examOrder.length) examOrder = state.pgBank.map((_, i) => i);
+      document.getElementById("examNav").innerHTML =
+        examOrder.map((_, idx) => `<a class="btn btn-sm" href="#eq_${idx}">${idx + 1}</a>`).join("") +
+        state.essays.map((_, idx) => `<a class="btn btn-sm" href="#es_${idx}">E${idx + 1}</a>`).join("");
+
+      const pgHtml = examOrder.map((bankIdx, idx) => {
+        const q = state.pgBank[bankIdx];
+        return `
+          <div id="eq_${idx}" class="card" style="margin-bottom:10px;padding:14px;">
+            <span class="tag">${q.level}</span> <strong>Soal PG ${idx + 1}. ${q.q}</strong>
+            <div style="margin-top:8px;display:grid;gap:5px;">
+              ${q.options.map((opt, oi) => `
+                <label style="font-weight:500;"><input type="radio" name="eq_${bankIdx}" value="${oi}" style="width:auto;margin-right:6px;" /> ${String.fromCharCode(65 + oi)}. ${opt}</label>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const essayHtml = state.essays.map((e, idx) => `
+        <div id="es_${idx}" class="card" style="margin-bottom:10px;padding:14px;">
+          <span class="tag">Essay ${e.level}</span> <strong>${idx + 1}. ${e.q}</strong>
+          <div class="muted" style="font-size:0.82rem;">Rubrik: ${e.rubric}</div>
+          <textarea id="essay_ans_${e.id}" style="margin-top:8px;" placeholder="Tulis jawaban essay Anda..."></textarea>
+        </div>
+      `).join("");
+
+      document.getElementById("examQuestions").innerHTML = pgHtml + "<h3>Soal Essay (5 Soal)</h3>" + essayHtml;
+    }
+
+    function submitExam() {
+      clearInterval(examTimerId);
+      const name = document.getElementById("examStudentName").value.trim() || "Siswa";
+      const cls = document.getElementById("examStudentClass").value.trim() || state.config.className;
+      const absen = document.getElementById("examStudentAbsen").value.trim() || "-";
+
+      let pgCorrect = 0;
+      state.pgBank.forEach(q => {
+        const sel = document.querySelector(`input[name="eq_${q.id}"]:checked`);
+        if (sel && +sel.value === q.ans) pgCorrect++;
+      });
+      const pgScore = Math.round((pgCorrect / state.pgBank.length) * 100);
+
+      const essayAnswers = {};
+      state.essays.forEach(e => {
+        essayAnswers[e.id] = document.getElementById("essay_ans_" + e.id)?.value || "";
+      });
+
+      const rec = {
+        id: Date.now(),
+        name, cls, absen,
+        pgCorrect, pgTotal: state.pgBank.length, pgScore,
+        essayScores: {},
+        essayAvg: 0,
+        essayAnswers,
+        score: pgScore
+      };
+      state.results.push(rec);
+      addXp(50, "Menyelesaikan Evaluasi Sumatif");
+      const status = pgScore >= state.config.kktp ? "Tercapai (KKTP)" : "Perlu Remedial";
+      const box = document.getElementById("examResult");
+      box.style.display = "block";
+      box.innerHTML = `
+        <h3>Hasil Otomatis PG: ${pgScore}/100 (${pgCorrect}/${state.pgBank.length})</h3>
+        <p>Status sementara: <strong>${status}</strong> (KKTP: ${state.config.kktp}). Essay menunggu penilaian guru di Dashboard Guru.</p>
+      `;
+    }
+
+    /* =========================================================================
+       RESULTS & CERTIFICATE
+       ========================================================================= */
+    function renderResults() {
+      const lv = Math.floor(state.xp / 100) + 1;
+      document.getElementById("statsSummary").innerHTML = `
+        <div class="card"><strong>XP</strong><div>${state.xp}</div></div>
+        <div class="card"><strong>Level</strong><div>${lv}</div></div>
+        <div class="card"><strong>Materi Selesai</strong><div>${state.completedMaterials.length}/7</div></div>
+        <div class="card"><strong>Progres</strong><div>${calcProgress()}%</div></div>
+      `;
+      const badgeDefs = [
+        ["electron", "Master Elektron", "Menyelesaikan kuis Materi 1"],
+        ["ionic", "Ahli Ikatan Ion", "Menyelesaikan kuis Materi 2"],
+        ["covalent", "Ahli Ikatan Kovalen", "Menyelesaikan kuis Materi 3/4"],
+        ["metallic", "Ahli Ikatan Logam", "Menyelesaikan kuis Materi 5"],
+        ["master", "Chemical Bond Master", "7 materi + nilai ≥ KKTP"]
+      ];
+      document.getElementById("badgesGrid").innerHTML = badgeDefs.map(([k, title, desc]) => `
+        <div class="badge-item ${state.badges[k] ? "unlocked" : ""}">
+          <strong>${state.badges[k] ? "🏅 " : "🔒 "}${title}</strong>
+          <div class="muted" style="font-size:0.82rem;">${desc}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("resultsTableBody").innerHTML = state.results.map(r => `
+        <tr>
+          <td>${r.name}</td><td>${r.cls}</td><td>${r.pgScore}</td><td>${r.essayAvg || "-"}</td>
+          <td><strong>${r.score}</strong></td>
+          <td>${r.score >= state.config.kktp ? "Tercapai" : "Remedial"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="muted">Belum ada rekap evaluasi.</td></tr>`;
+
+      const lastName = state.results.at(-1)?.name || document.getElementById("playerName").value || "Siswa Hebat";
+      document.getElementById("certName").textContent = lastName;
+      document.getElementById("certXp").textContent = state.xp;
+      document.getElementById("certLv").textContent = lv;
+    }
+
+    /* =========================================================================
+       REFLECTION
+       ========================================================================= */
+    let selectedEmotion = "Paham";
+    function setupEmotions() {
+      document.querySelectorAll(".emo-btn").forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll(".emo-btn").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          selectedEmotion = b.dataset.emo;
+        };
+      });
+    }
+    function saveReflection() {
+      state.reflections.unshift({
+        date: new Date().toLocaleString("id-ID"),
+        emo: selectedEmotion,
+        r1: document.getElementById("ref1").value,
+        r2: document.getElementById("ref2").value,
+        r3: document.getElementById("ref3").value,
+        r4: document.getElementById("ref4").value
+      });
+      state.reflectionDone = true;
+      addXp(15, "Refleksi Pembelajaran");
+      renderReflections();
+    }
+    function renderReflections() {
+      document.getElementById("reflectionHistory").innerHTML = state.reflections.map(r => `
+        <div class="card" style="margin-bottom:8px;padding:12px;">
+          <strong>${r.emo}</strong> <span class="muted">(${r.date})</span>
+          <div>${r.r1}</div>
+        </div>
+      `).join("");
+    }
+
+    /* =========================================================================
+       TEACHER DASHBOARD
+       ========================================================================= */
+    function switchTeacherTab(tab, btn) {
+      document.querySelectorAll(".t-panel").forEach(p => p.style.display = "none");
+      document.getElementById("t-" + tab).style.display = "block";
+      document.querySelectorAll("#view-teacher .tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      if (tab === "reports") drawReportCanvas();
+    }
+    function syncTeacherUI() {
+      document.getElementById("cfgSchool").value = state.config.school;
+      document.getElementById("cfgTeacher").value = state.config.teacher;
+      document.getElementById("cfgClass").value = state.config.className;
+      document.getElementById("cfgKktp").value = state.config.kktp;
+      document.getElementById("cfgDuration").value = state.config.durationMin;
+      renderBankTable();
+      renderEssayGrading();
+      drawReportCanvas();
+    }
+    function saveTeacherSettings() {
+      state.config.school = document.getElementById("cfgSchool").value.trim() || state.config.school;
+      state.config.teacher = document.getElementById("cfgTeacher").value.trim() || state.config.teacher;
+      state.config.className = document.getElementById("cfgClass").value.trim() || state.config.className;
+      state.config.kktp = +document.getElementById("cfgKktp").value || 75;
+      state.config.durationMin = +document.getElementById("cfgDuration").value || 45;
+      saveState();
+      showToast("Pengaturan guru disimpan.");
+    }
+    function addBankQuestion() {
+      const q = document.getElementById("newQText").value.trim();
+      const opts = ["A", "B", "C", "D", "E"].map(x => document.getElementById("newQ" + x).value.trim());
+      if (!q || opts.some(o => !o)) { showToast("Lengkapi soal & opsi A–E."); return; }
+      state.pgBank.push({
+        id: Date.now(),
+        level: document.getElementById("newQLevel").value,
+        q, options: opts, ans: +document.getElementById("newQAns").value,
+        exp: "Soal tambahan bank guru."
+      });
+      saveState();
+      renderBankTable();
+      showToast("Soal PG ditambahkan.");
+    }
+    function deleteBankQuestion(id) {
+      state.pgBank = state.pgBank.filter(x => x.id !== id);
+      saveState();
+      renderBankTable();
+    }
+    function renderBankTable() {
+      document.getElementById("bankTableBody").innerHTML = state.pgBank.map((q, i) => `
+        <tr>
+          <td>${i + 1}</td><td>${q.level}</td><td>${q.q}</td>
+          <td><button class="btn-sm btn-danger" onclick="deleteBankQuestion(${q.id})">Hapus</button></td>
+        </tr>
+      `).join("");
+    }
+    function renderEssayGrading() {
+      const wrap = document.getElementById("essayGradingList");
+      if (!state.results.length) { wrap.innerHTML = `<p class="muted">Belum ada jawaban essay siswa.</p>`; return; }
+      wrap.innerHTML = state.results.map((r, ri) => `
+        <div class="card" style="margin-bottom:10px;">
+          <strong>${r.name} (${r.cls}) — Nilai Akhir: ${r.score}</strong>
+          ${state.essays.map(e => `
+            <div style="margin-top:6px;font-size:0.88rem;">
+              <div><em>${e.q}</em></div>
+              <div>Jawaban: ${r.essayAnswers?.[e.id] || "-"}</div>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin-top:4px;">
+                Skor (0-20): <input type="number" min="0" max="20" value="${r.essayScores?.[e.id] ?? 0}" style="width:76px;" onchange="gradeEssay(${ri}, ${e.id}, this.value)" />
+              </label>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+    function gradeEssay(ri, eid, val) {
+      const r = state.results[ri];
+      r.essayScores[eid] = Math.max(0, Math.min(20, +val || 0));
+      const totalEssay = Object.values(r.essayScores).reduce((a, b) => a + b, 0);
+      r.essayAvg = totalEssay;
+      r.score = Math.round(r.pgScore * 0.7 + totalEssay * 0.3);
+      saveState();
+      drawReportCanvas();
+    }
+
+    function drawReportCanvas() {
+      const c = document.getElementById("reportCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      const rem = state.results.filter(r => r.score < state.config.kktp);
+      const enr = state.results.filter(r => r.score >= state.config.kktp);
+      document.getElementById("remedialList").innerHTML = rem.map(r => `<li>${r.name} (${r.score})</li>`).join("") || "<li>Tidak ada</li>";
+      document.getElementById("enrichmentList").innerHTML = enr.map(r => `<li>${r.name} (${r.score})</li>`).join("") || "<li>Belum ada</li>";
+
+      if (!state.results.length) {
+        ctx.fillStyle = "#94a3b8"; ctx.font = "15px sans-serif";
+        ctx.fillText("Belum ada data nilai evaluasi untuk grafik.", 24, 120);
+        return;
+      }
+      const barW = Math.min(64, (c.width - 80) / state.results.length);
+      state.results.forEach((r, i) => {
+        const h = (r.score / 100) * 160;
+        const x = 40 + i * (barW + 16);
+        const y = 200 - h;
+        ctx.fillStyle = r.score >= state.config.kktp ? "#10b981" : "#f59e0b";
+        ctx.fillRect(x, y, barW, h);
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "12px sans-serif";
+        ctx.fillText(String(r.score), x + 8, y - 6);
+        ctx.fillText(r.name.slice(0, 8), x, 220);
+      });
+    }
+
+    function exportCsv() {
+      const rows = [["Nama", "Kelas", "Absen", "PG", "Essay", "Nilai", "Status"]];
+      state.results.forEach(r => rows.push([r.name, r.cls, r.absen, r.pgScore, r.essayAvg || 0, r.score, r.score >= state.config.kktp ? "Tercapai" : "Remedial"]));
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "rekap_nilai_chem_bond.csv";
+      a.click();
+    }
+    function backupData() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "backup_chem_bond_interactive.json";
+      a.click();
+    }
+    function restoreData(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...defaultState(), ...JSON.parse(reader.result) };
+          saveState();
+          renderAll();
+          showToast("Backup berhasil dipulihkan.");
+        } catch {
+          showToast("File backup tidak valid.");
+        }
+      };
+      reader.readAsText(file);
+    }
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      renderAll();
+      showToast("Semua data lokal direset.");
+    }
+
+    function renderAll() {
+      syncHud();
+      renderTpAndMap();
+      renderMaterialTabs();
+      openMaterial(0);
+      renderPeriodicTable();
+      initGame();
+      loadLkpd();
+      renderDiagnostic();
+      renderExam();
+      renderResults();
+      setupEmotions();
+      renderReflections();
+    }
+
+    window.addEventListener("DOMContentLoaded", renderAll);
+  </script>
+</body>
+</html>
